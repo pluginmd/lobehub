@@ -1,3 +1,7 @@
+import {
+  ImageGenerationApiName,
+  ImageGenerationIdentifier,
+} from '@lobechat/builtin-tool-image-generation';
 import { LobeAgentApiName, LobeAgentIdentifier } from '@lobechat/builtin-tool-lobe-agent';
 import { WebBrowsingApiName, WebBrowsingManifest } from '@lobechat/builtin-tool-web-browsing';
 import { describe, expect, it } from 'vitest';
@@ -38,6 +42,33 @@ describe('shouldShowCustomToolRender', () => {
     expect(shouldShowCustomToolRender({ ...subAgent, result: { error: 'Child failed' } })).toBe(
       false,
     );
+  });
+
+  it('keeps the custom renderer for failed generateImage and getImageGenerationStatus calls', () => {
+    expect(
+      shouldShowCustomToolRender({
+        apiName: ImageGenerationApiName.generateImage,
+        identifier: ImageGenerationIdentifier,
+        result: { error: { message: 'Image failed' } },
+        showCustomToolRender: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowCustomToolRender({
+        apiName: ImageGenerationApiName.getImageGenerationStatus,
+        identifier: ImageGenerationIdentifier,
+        result: { error: { message: 'Status failed' } },
+        showCustomToolRender: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowCustomToolRender({
+        apiName: ImageGenerationApiName.listImageModels,
+        identifier: ImageGenerationIdentifier,
+        result: { error: { message: 'List failed' } },
+        showCustomToolRender: true,
+      }),
+    ).toBe(false);
   });
 
   it('keeps generic error rendering for other tools', () => {
